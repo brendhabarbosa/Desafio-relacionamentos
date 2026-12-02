@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'biblioteca',
+    'users',
 ]
 
 MEDIA_URL = "media/"
@@ -44,6 +45,10 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'core.urls'
+
+LOGIN_URL = 'users:login'
+LOGIN_REDIRECT_URL = 'biblioteca:listar_livros'
+LOGOUT_REDIRECT_URL = 'users:login'
 
 TEMPLATES = [
     {
@@ -96,6 +101,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+AUTH_USER_MODEL = 'users.User'
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

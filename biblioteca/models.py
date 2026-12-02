@@ -3,6 +3,7 @@ from django.core.validators import MinLengthValidator, MinValueValidator, MaxVal
 from datetime import date
 from django.core.validators import FileExtensionValidator
 from .validators import validar_tamanho_arquivo
+from django.conf import settings
 class Autor(models.Model):
     nome = models.CharField(max_length=200)
     nacionalidade = models.CharField(max_length=200, null=True, blank=True)
@@ -31,6 +32,13 @@ class Livro(models.Model):
     isbn = models.CharField(max_length=13, validators=[RegexValidator(r'^\d{13}$')])
     capa = models.ImageField("Imagem da capa", upload_to="livros/", blank=True, validators=[ validar_tamanho_arquivo,
     FileExtensionValidator(["jpg", "jpeg", "png"])])
+    registered_by = models.ForeignKey(settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="livros_cadastrados",
+        editable=False,
+        null=True,
+        blank=True
+    )
     def __str__(self):
         return self.titulo
 

@@ -1,9 +1,10 @@
 
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from .models import Livro, Autor
 from .forms import AutorModelForm, LivroModelForm
 from django.urls import reverse_lazy, reverse
-class BookView(ListView):
+class BookView(LoginRequiredMixin, ListView):
     model = Livro
     template_name = "biblioteca/listar_livros.html"
     context_object_name = "livros"
@@ -19,11 +20,11 @@ class BookView(ListView):
 
         return context
 
-class AutorDetailView(DetailView):
+class AutorDetailView(LoginRequiredMixin, DetailView):
     model = Autor
     template_name = "biblioteca/author_detail.html"
 
-class CreateAutorView(CreateView):
+class CreateAutorView(LoginRequiredMixin, CreateView):
     model = Autor
     form_class = AutorModelForm
     template_name = "biblioteca/author_cadastro.html"
@@ -33,24 +34,36 @@ class CreateAutorView(CreateView):
             kwargs={"pk": self.object.pk}
         )
 
-class CreateLivroView(CreateView):
+class CreateLivroView(LoginRequiredMixin, CreateView):
     model = Livro
     form_class = LivroModelForm
     template_name = "biblioteca/livro_form.html"
     success_url = reverse_lazy("biblioteca:listar_livros")
 
-class UpdateLivroView(UpdateView):
+    def form_valid(self, form):
+        form.instance.registered_by = self.request.user
+        return super().form_valid(form)
+
+class UpdateLivroView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Livro
     form_class = LivroModelForm
     template_name = "biblioteca/livro_form.html"
     success_url = reverse_lazy("biblioteca:listar_livros")
 
-class DeleteLivroView(DeleteView):
+    def test_func(self):
+        livro = self.get_object()
+        return livro.registered_by == self.request.user
+
+class DeleteLivroView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Livro
     template_name = "biblioteca/livro_confirm_delete.html"
     success_url = reverse_lazy("biblioteca:listar_livros")
 
-class SobreView(TemplateView):
+    def test_func(self):
+        livro = self.get_object()
+        return livro.registered_by == self.request.user
+
+class SobreView(TemplateView, LoginRequiredMixin):
     template_name = "biblioteca/sobre.html"
 
     def get_context_data(self, **kwargs):
